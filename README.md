@@ -1,6 +1,18 @@
-# Blog API
+# Blog API | FastAPI and PostgreSQL
 
-A small FastAPI service for creating, reading, updating, and deleting blog posts. It uses SQLAlchemy with PostgreSQL by default.
+A Python REST API for publishing posts and filtering them by author, tag, or date. SQLAlchemy handles persistence, Alembic manages schema changes, and pytest uses isolated SQLite databases.
+
+[Endpoint reference](#endpoints) · [Tests](#tests) · [Portfolio](https://kollaseshasai.vercel.app/) · [GitHub profile](https://github.com/seshasai7d7-source)
+
+## Try a publishing workflow
+
+After [local setup](#setup-on-windows), open [Swagger UI](http://127.0.0.1:8000/docs). Create a post with `POST /posts/` using this JSON.
+
+~~~json
+{"title":"Testing FastAPI","body":"Start with an isolated database.","author":"Alex","tags":["python"]}
+~~~
+
+Find it with `GET /posts/?author=Alex&tag=python&sort=newest&limit=10`. Use the returned ID with `PATCH /posts/{post_id}` to change only the title.
 
 ## Setup on Windows
 
