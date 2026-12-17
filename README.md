@@ -1,93 +1,156 @@
-# Blog API | FastAPI and PostgreSQL
+# Blog API
 
-A Python REST API for publishing posts and filtering them by author, tag, or date. SQLAlchemy handles persistence, Alembic manages schema changes, and pytest uses isolated SQLite databases.
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/) [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/) [![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-D71F00?logo=sqlalchemy&logoColor=white)](https://www.sqlalchemy.org/) [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 
-[Endpoint reference](#endpoints) · [Tests](#tests) · [Portfolio](https://kollaseshasai.vercel.app/) · [GitHub profile](https://github.com/seshasai7d7-source)
+A production-minded REST API for creating, publishing, searching, updating, and deleting blog posts. Built with FastAPI, SQLAlchemy, PostgreSQL, and Alembic, with Pydantic validation and isolated pytest coverage.
 
-## Try a publishing workflow
+**Live in minutes:** launch the API, open Swagger UI, and execute real requests against PostgreSQL or a fully isolated SQLite test database.
 
-After [local setup](#setup-on-windows), open [Swagger UI](http://127.0.0.1:8000/docs). Create a post with `POST /posts/` using this JSON.
+[Swagger UI](http://127.0.0.1:8000/docs) · [Endpoint reference](#api-reference) · [Portfolio](https://kollaseshasai.vercel.app/) · [GitHub profile](https://github.com/seshasai7d7-source)
 
-~~~json
-{"title":"Testing FastAPI","body":"Start with an isolated database.","author":"Alex","tags":["python"]}
-~~~
+## What it delivers
 
-Find it with `GET /posts/?author=Alex&tag=python&sort=newest&limit=10`. Use the returned ID with `PATCH /posts/{post_id}` to change only the title.
+- Complete post lifecycle: create, retrieve, list, partially update, and delete.
+- Composable discovery: combine tag, author, date range, sorting, and pagination filters.
+- Strong request contracts: Pydantic validates payloads and FastAPI returns clear HTTP errors.
+- Production-minded persistence: SQLAlchemy models, PostgreSQL sessions, and Alembic migrations.
+- Migration-safe evolution: startup and migration workflows preserve existing post data.
+- Fast, database-independent tests: pytest runs against an isolated in-memory SQLite database.
 
-## Setup on Windows
+## Stack
 
-Create and install into a virtual environment:
+| Area | Technology |
+| --- | --- |
+| API framework | FastAPI |
+| Data validation | Pydantic |
+| Database | PostgreSQL |
+| ORM | SQLAlchemy |
+| Migrations | Alembic |
+| Testing | pytest, FastAPI TestClient, SQLite |
+
+## Quick start
+
+### 1. Create and configure the environment
+
+On Windows, create a virtual environment and install dependencies:
 
 ```powershell
 py -m venv venv
 .\venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Activation is optional. To run the app without activating the environment:
-
-```powershell
-.\venv\Scripts\python.exe -m uvicorn app.main:app --reload
-```
-
-If PowerShell activation is preferred but blocked by the current execution policy, allow scripts only for the current PowerShell process and activate:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\venv\Scripts\Activate.ps1
-```
-
-The app reads `DATABASE_URL` from a root-level `.env` file when it starts. Copy `.env.example` to `.env` and update the URL for your PostgreSQL server. Values already set in the process environment take precedence over `.env`.
-
-After creating the database and setting `.env`, apply the database schema (this also upgrades the existing `content` column to `body` without discarding post data):
-
-```powershell
-.\venv\Scripts\python.exe -m alembic upgrade head
-```
-
-Run migrations before starting the application:
-
-```powershell
-.\venv\Scripts\python.exe -m uvicorn app.main:app --reload
-```
-
-## PostgreSQL setup
-
-Install PostgreSQL and create a database for the API:
+Create PostgreSQL database `blog_api`:
 
 ```sql
 CREATE DATABASE blog_api;
 ```
 
-Set `DATABASE_URL` in `.env`, replacing the username, host, and port with the values for your PostgreSQL server:
+Copy `.env.example` to `.env`, then set the connection URL:
 
 ```dotenv
 DATABASE_URL=postgresql+psycopg://postgres@localhost:5432/blog_api
 ```
 
-If your PostgreSQL server requires a password, add it to the URL in your local `.env` file, URL-encoding reserved characters as needed. `.env` is ignored by Git; do not commit database credentials. Start the API using the command above. The tables are created automatically on startup.
+Process environment variables override values in `.env`. Never commit credentials.
 
-## Endpoints
+### 2. Apply migrations and start the API
 
-| Method | Path | Description |
-| --- | --- | --- |
-| `POST` | `/posts/` | Create a post (`title`, `body`, `author`, optional `tags`) |
-| `GET` | `/posts/` | List posts; supports `skip`/`limit`, `tag`, `author`, `created_after`, `created_before`, and `sort=newest` or `sort=oldest` |
-| `GET` | `/posts/{post_id}` | Get a post |
-| `PATCH` | `/posts/{post_id}` | Update one or more post fields |
-| `DELETE` | `/posts/{post_id}` | Delete a post |
-
-List filters can be combined, for example:
-
-```text
-/posts/?tag=python&author=Alex&created_after=2026-01-01T00:00:00&created_before=2026-12-31T23:59:59&sort=newest&skip=0&limit=20
+```powershell
+.\venv\Scripts\python.exe -m alembic upgrade head
+.\venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
-Interactive API documentation is available at `/docs`.
+Open [Swagger UI](http://127.0.0.1:8000/docs) to explore and run every endpoint interactively.
 
-## Tests
+## Try it
 
-Tests use an isolated in-memory SQLite database and do not require a running PostgreSQL server.
+Create a post:
+
+```http
+POST /posts/
+Content-Type: application/json
+
+{
+  "title": "Building a FastAPI service",
+  "body": "A clean API with validated requests and persistent storage.",
+  "author": "Alex",
+  "tags": ["python", "fastapi"]
+}
+```
+
+Search posts with multiple filters:
+
+```text
+GET /posts/?tag=python&author=Alex&sort=newest&limit=10
+```
+
+Update only the fields that changed:
+
+```http
+PATCH /posts/1
+Content-Type: application/json
+
+{
+  "title": "Building a production-ready FastAPI service"
+}
+```
+
+## API reference
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/posts/` | Create a post. |
+| `GET` | `/posts/` | List posts with pagination, combined filters, date ranges, and sorting. |
+| `GET` | `/posts/{post_id}` | Retrieve one post. |
+| `PATCH` | `/posts/{post_id}` | Partially update one or more fields. |
+| `DELETE` | `/posts/{post_id}` | Delete a post. |
+
+Supported list parameters:
+
+| Parameter | Behavior |
+| --- | --- |
+| `skip` | Zero-based pagination offset. |
+| `limit` | Page size from 1 to 100. |
+| `tag` | Filter by tag. |
+| `author` | Filter by author. |
+| `created_after` / `created_before` | Filter posts by date boundaries. |
+| `sort` | `newest` or `oldest`; newest is the default. |
+
+Example combining filters:
+
+```text
+/posts/?tag=python&author=Alex&created_after=2026-01-01T00:00:00&created_before=2026-12-31T23:59:59&sort=oldest&skip=0&limit=20
+```
+
+## Testing
+
+The suite uses an isolated in-memory SQLite database, so it does not require PostgreSQL or network access:
 
 ```powershell
 .\venv\Scripts\python.exe -m pytest
 ```
+
+Coverage includes CRUD behavior, validation, pagination limits, combined filters, sorting, date-range checks, missing resources, and partial updates.
+
+## Architecture
+
+```text
+app/
+├── main.py          # FastAPI application lifecycle
+├── database.py      # SQLAlchemy engine and session management
+├── models.py        # Blog post persistence model
+├── schemas.py       # Request and response contracts
+├── crud.py          # Database operations
+└── routers/posts.py # REST endpoints
+
+migrations/          # Alembic schema history
+tests/               # Isolated API integration tests
+```
+
+## Configuration
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | SQLAlchemy connection URL for PostgreSQL or another configured database. |
+
+If PostgreSQL requires a password, URL-encode reserved characters before placing the connection string in `.env`.
